@@ -50,4 +50,9 @@ object Versions {
 
     // Lottie
     const val lottieVersion = "6.4.0"                // Lottie'nin en son stabil sürümü
+
+    // Firebase
+    const val firebaseBomVersion = "34.13.0"         // Firebase Android BoM
+    const val googleServicesVersion = "4.4.4"        // Google Services Gradle plugin
+    const val crashlyticsGradleVersion = "3.0.7"     // Firebase Crashlytics Gradle plugin
 }

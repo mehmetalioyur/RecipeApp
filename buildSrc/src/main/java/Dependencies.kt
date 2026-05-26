@@ -5,6 +5,8 @@ object Dependencies {
         val kotlin by lazy { "org.jetbrains.kotlin:kotlin-gradle-plugin:${Versions.kotlinVersion}" }
         val hilt by lazy { "com.google.dagger:hilt-android-gradle-plugin:${Versions.hiltVersion}" }
         val navigation by lazy { "androidx.navigation:navigation-safe-args-gradle-plugin:${Versions.navigationVersion}" }
+        val googleServices by lazy { "com.google.gms:google-services:${Versions.googleServicesVersion}" }
+        val crashlytics by lazy { "com.google.firebase:firebase-crashlytics-gradle:${Versions.crashlyticsGradleVersion}" }
     }
 
     object Deps {
@@ -62,5 +64,9 @@ object Dependencies {
 
         // Lottie
         val lottie by lazy { "com.airbnb.android:lottie:${Versions.lottieVersion}" }
+
+        // Firebase
+        val firebaseBom by lazy { "com.google.firebase:firebase-bom:${Versions.firebaseBomVersion}" }
+        val firebaseCrashlytics by lazy { "com.google.firebase:firebase-crashlytics" }
     }
 }

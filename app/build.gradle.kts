@@ -4,6 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.kapt")
     id("dagger.hilt.android.plugin")
     id("androidx.navigation.safeargs.kotlin")
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
 }
 
 android {
@@ -129,4 +131,8 @@ dependencies {
 
     // Lottie
     implementation(Dependencies.Deps.lottie)
+
+    // Firebase Crashlytics
+    implementation(platform(Dependencies.Deps.firebaseBom))
+    implementation(Dependencies.Deps.firebaseCrashlytics)
 }
