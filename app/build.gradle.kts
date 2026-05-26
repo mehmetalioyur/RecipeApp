@@ -87,6 +87,8 @@ dependencies {
 
     // Test
     testImplementation(Dependencies.Deps.jUnit)
+    testImplementation(Dependencies.Deps.archCoreTesting)
+    testImplementation(Dependencies.Deps.coroutinesTest)
     androidTestImplementation(Dependencies.Deps.jUnitTest)
     androidTestImplementation(Dependencies.Deps.espresso)
 

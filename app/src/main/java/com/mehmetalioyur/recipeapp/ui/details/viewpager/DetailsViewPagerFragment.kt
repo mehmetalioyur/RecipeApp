@@ -5,18 +5,18 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.navArgs
 import com.google.android.material.tabs.TabLayoutMediator
 import com.mehmetalioyur.recipeapp.R
 import com.mehmetalioyur.recipeapp.databinding.FragmentDetailsViewPagerBinding
 import dagger.hilt.android.AndroidEntryPoint
-
 
 @AndroidEntryPoint
 class DetailsViewPagerFragment : Fragment(R.layout.fragment_details_view_pager) {
 
     private var _binding: FragmentDetailsViewPagerBinding? = null
     private val binding get() = _binding!!
-
+    private val args: DetailsViewPagerFragmentArgs by navArgs()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -24,9 +24,6 @@ class DetailsViewPagerFragment : Fragment(R.layout.fragment_details_view_pager) 
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentDetailsViewPagerBinding.inflate(inflater, container, false)
-
-
-
         return binding.root
     }
 
@@ -35,7 +32,7 @@ class DetailsViewPagerFragment : Fragment(R.layout.fragment_details_view_pager) 
 
         val tabLayout = binding.tabLayoutDetails
         val viewPager = binding.viewPagerDetails
-        viewPager.adapter = DetailsViewPagerAdapter(this)
+        viewPager.adapter = DetailsViewPagerAdapter(this, args.mealId)
         TabLayoutMediator(tabLayout, viewPager) { tab, position ->
             tab.text = getTabTitle(position)
         }.attach()

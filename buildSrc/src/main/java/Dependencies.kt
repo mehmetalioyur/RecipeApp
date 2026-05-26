@@ -17,6 +17,8 @@ object Dependencies {
         val jUnit by lazy { "junit:junit:${Versions.jUnitVersion}" }
         val jUnitTest by lazy { "androidx.test.ext:junit:${Versions.jUnitTestVersion}" }
         val espresso by lazy { "androidx.test.espresso:espresso-core:${Versions.espressoVersion}" }
+        val archCoreTesting by lazy { "androidx.arch.core:core-testing:${Versions.archCoreTestingVersion}" }
+        val coroutinesTest by lazy { "org.jetbrains.kotlinx:kotlinx-coroutines-test:${Versions.coroutinesVersion}" }
 
         // Coroutines
         val coroutinesCore by lazy { "org.jetbrains.kotlinx:kotlinx-coroutines-core:${Versions.coroutinesVersion}" }

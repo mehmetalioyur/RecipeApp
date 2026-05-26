@@ -1,7 +1,6 @@
 package com.mehmetalioyur.recipeapp.di
 
 import android.content.Context
-import android.content.SharedPreferences
 import androidx.room.Room
 import com.mehmetalioyur.recipeapp.data.local.RecipeDatabase
 import dagger.Module
@@ -14,12 +13,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
-
-    @Singleton
-    @Provides
-    fun provideSharedPreference(@ApplicationContext context: Context): SharedPreferences {
-        return context.getSharedPreferences("sharedPreferences", Context.MODE_PRIVATE)
-    }
 
     @Singleton
     @Provides

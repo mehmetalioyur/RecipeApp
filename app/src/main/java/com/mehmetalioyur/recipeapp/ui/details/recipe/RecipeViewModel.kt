@@ -1,8 +1,8 @@
 package com.mehmetalioyur.recipeapp.ui.details.recipe
 
-import android.content.SharedPreferences
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mehmetalioyur.recipeapp.model.meal.MealModel
@@ -15,10 +15,10 @@ import javax.inject.Inject
 @HiltViewModel
 class RecipeViewModel @Inject constructor(
     private val repository: RecipeRepository,
-    sharedPreferences: SharedPreferences
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val mealId = sharedPreferences.getInt("mealId", 57982)
+    private val mealId: Int = savedStateHandle["mealId"] ?: 57982
 
     private val _mealDetails = MutableLiveData<Resource<MealModel>>()
     val mealDetails: LiveData<Resource<MealModel>>
@@ -41,21 +41,13 @@ class RecipeViewModel @Inject constructor(
     }
 
     fun insertRecipe() = viewModelScope.launch {
-        _mealDetails.value?.let { resourceMealModel ->
-            resourceMealModel.data?.let {
-                it.meals[0]
-            }?.let { meal ->
-                repository.insertRecipe(meal)
-            }
-
+        _mealDetails.value?.data?.meals?.firstOrNull()?.let { meal ->
+            repository.insertRecipe(meal)
+            _isSavedBefore.value = true
         }
-
     }
+
     private fun isMealExist() = viewModelScope.launch {
         _isSavedBefore.value = repository.isRowExists(mealId)
     }
-
-
 }
-
-

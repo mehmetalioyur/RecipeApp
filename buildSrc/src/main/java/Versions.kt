@@ -15,6 +15,7 @@ object Versions {
     const val jUnitVersion = "4.13.2"                // Standart JUnit4
     const val jUnitTestVersion = "1.2.1"             // androidx.test.ext:junit
     const val espressoVersion = "3.6.1"              // androidx.test.espresso:espresso-core
+    const val archCoreTestingVersion = "2.2.0"       // androidx.arch.core:core-testing
 
     // Coroutines
     const val coroutinesVersion = "1.8.1"            // kotlinx-coroutines son stabil sürümü

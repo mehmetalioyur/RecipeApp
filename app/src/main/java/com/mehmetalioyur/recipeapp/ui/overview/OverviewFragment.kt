@@ -1,6 +1,6 @@
 package com.mehmetalioyur.recipeapp.ui.overview
 
-        import android.os.Bundle
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -82,22 +82,17 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
                 }
             }
         }
-        viewModel.randomMeal.observe(viewLifecycleOwner){mealModel->
+        viewModel.randomMeal.observe(viewLifecycleOwner) { mealModel ->
             when (mealModel) {
                 is Resource.Success -> {
                     binding.randomMealButton.setOnClickListener {
-
-                        mealModel.data?.meals?.get(0)?.idMeal?.let { it1 ->
-                            viewModel.changeSharedPreferencesValue(
-                                it1
-                            )
+                        mealModel.data?.meals?.get(0)?.idMeal?.let { mealId ->
+                            val action = OverviewFragmentDirections
+                                .actionOverviewFragmentToDetailsViewPagerFragment(mealId)
+                            findNavController().navigate(action)
                         }
-
-                        val action = OverviewFragmentDirections.actionOverviewFragmentToDetailsViewPagerFragment()
-                        findNavController().navigate(action)
                     }
-
-                    }
+                }
                 is Resource.Error -> {}
                 is Resource.Loading -> {}
             }
@@ -141,10 +136,9 @@ class OverviewFragment : Fragment(R.layout.fragment_overview) {
         bottomAppBar.visibility = View.GONE
         _binding = null
     }
-companion object {
-    private const val CATEGORY_CHOICED = 0
-    private const val COUNTRY_CHOICED = 1
-}
 
-
+    companion object {
+        private const val CATEGORY_CHOICED = 0
+        private const val COUNTRY_CHOICED = 1
+    }
 }

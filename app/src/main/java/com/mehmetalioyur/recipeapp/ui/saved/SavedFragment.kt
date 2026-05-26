@@ -63,8 +63,7 @@ class SavedFragment : Fragment(R.layout.fragment_saved) {
         binding.savedRecyclerView.adapter = recyclerAdapter
         binding.savedRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerAdapter.setOnItemClickListener {
-            viewModel.changeSharedPreferencesValue(it)
-            val action = SavedFragmentDirections.actionSavedFragmentToDetailsViewPagerFragment()
+            val action = SavedFragmentDirections.actionSavedFragmentToDetailsViewPagerFragment(it)
             findNavController().navigate(action)
         }
         subscribeToObservers()

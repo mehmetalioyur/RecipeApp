@@ -30,7 +30,7 @@ class ViewStatus {
 
     fun showErrorMessage(textView: TextView) {
         textView.visibility = View.VISIBLE
-        textView.text = R.string.error_message.toString()
+        textView.setText(R.string.error_message)
     }
     fun showMealExist(textView: TextView,animation :LottieAnimationView){
         textView.visibility = View.VISIBLE

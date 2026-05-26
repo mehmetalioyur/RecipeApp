@@ -1,9 +1,13 @@
 package com.mehmetalioyur.recipeapp.ui.meallist
 
-import android.content.SharedPreferences
-import androidx.lifecycle.*
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.mehmetalioyur.recipeapp.model.meal.MealModel
 import com.mehmetalioyur.recipeapp.repository.RecipeRepository
+import com.mehmetalioyur.recipeapp.ui.common.MealFeedUiState
 import com.mehmetalioyur.recipeapp.util.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -11,38 +15,50 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MealListViewModel @Inject constructor(
-
     private val repository: RecipeRepository,
-    savedStateHandle: SavedStateHandle,
-    private val sharedPreferences: SharedPreferences
-
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-    private val categoryName: String? = savedStateHandle["categoryName"]
-    private val countryOrCategory: Int? = savedStateHandle["countryOrCategory"]
 
-    private val _mealList = MutableLiveData<Resource<MealModel>>()
-    val mealList: LiveData<Resource<MealModel>>
-        get() = _mealList
+    private val categoryName: String = savedStateHandle.get<String>("categoryName").orEmpty()
+    private val countryOrCategory: Int = savedStateHandle.get<Int>("countryOrCategory") ?: 0
+
+    private val _uiState = MutableLiveData<MealFeedUiState>()
+    val uiState: LiveData<MealFeedUiState>
+        get() = _uiState
 
     init {
-        getMealList()
+        loadMeals()
     }
 
-    fun getMealList() {
-        _mealList.value = Resource.Loading()
-        viewModelScope.launch {
+    fun retry() {
+        loadMeals()
+    }
 
-            _mealList.value = categoryName?.let {
-                if (countryOrCategory == 0) {
-                    repository.filterByCategory(it)
-                } else {
-                    repository.filterByNation(it)
-                }
+    private fun loadMeals() {
+        _uiState.value = MealFeedUiState.Loading
+        viewModelScope.launch {
+            val response = if (countryOrCategory == 0) {
+                repository.filterByCategory(categoryName)
+            } else {
+                repository.filterByNation(categoryName)
             }
+            _uiState.value = response.toUiState()
         }
     }
 
-    fun changeSharedPreferencesValue(mealId: Int) {
-        sharedPreferences.edit().putInt("mealId", mealId).apply()
+    private fun Resource<MealModel>.toUiState(): MealFeedUiState {
+        return when (this) {
+            is Resource.Success -> {
+                val meals = data?.meals.orEmpty()
+                if (meals.isEmpty()) {
+                    MealFeedUiState.Empty(message)
+                } else {
+                    MealFeedUiState.Content(meals)
+                }
+            }
+
+            is Resource.Error -> MealFeedUiState.Error(message)
+            is Resource.Loading -> MealFeedUiState.Loading
+        }
     }
 }

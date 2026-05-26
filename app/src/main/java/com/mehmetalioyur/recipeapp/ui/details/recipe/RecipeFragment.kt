@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.bumptech.glide.RequestManager
@@ -17,7 +18,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class RecipeFragment() : Fragment(R.layout.fragment_recipe) {
+class RecipeFragment : Fragment(R.layout.fragment_recipe) {
 
     private var _binding: FragmentRecipeBinding? = null
     private val binding get() = _binding!!
@@ -115,5 +116,13 @@ class RecipeFragment() : Fragment(R.layout.fragment_recipe) {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    companion object {
+        fun newInstance(mealId: Int): RecipeFragment {
+            return RecipeFragment().apply {
+                arguments = bundleOf("mealId" to mealId)
+            }
+        }
     }
 }

@@ -4,23 +4,18 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.widget.addTextChangedListener
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mehmetalioyur.recipeapp.R
 import com.mehmetalioyur.recipeapp.databinding.FragmentSearchBinding
+import com.mehmetalioyur.recipeapp.ui.common.MealFeedUiState
 import com.mehmetalioyur.recipeapp.ui.meallist.MealListRecyclerAdapter
-import com.mehmetalioyur.recipeapp.util.Resource
-import com.mehmetalioyur.recipeapp.util.ViewStatus
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import javax.inject.Inject
-
 
 @AndroidEntryPoint
 class SearchFragment : Fragment(R.layout.fragment_search) {
@@ -28,7 +23,6 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     private val binding get() = _binding!!
 
     private val viewModel: SearchViewModel by viewModels()
-
 
     @Inject
     lateinit var mealListRecyclerAdapter: MealListRecyclerAdapter
@@ -45,26 +39,21 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        searchMeal()
+        setupSearchInput()
         setupRV()
+        setupActions()
         subscribeToObservers()
-
     }
 
+    private fun setupSearchInput() {
+        binding.searchMealEditText.doAfterTextChanged { editable ->
+            viewModel.onQueryChanged(editable?.toString().orEmpty())
+        }
+    }
 
-    private fun searchMeal() {
-        var job: Job? = null
-
-        binding.searchMealTextField.editText?.addTextChangedListener {
-            job?.cancel()
-            job = lifecycleScope.launch {
-                delay(1000)
-                it?.let {
-                    if (it.toString().isNotEmpty()) {
-                        viewModel.searchForMeal(it.toString())
-                    }
-                }
-            }
+    private fun setupActions() {
+        binding.searchRetryButton.setOnClickListener {
+            viewModel.retry()
         }
     }
 
@@ -72,92 +61,88 @@ class SearchFragment : Fragment(R.layout.fragment_search) {
         binding.searchRecyclerView.apply {
             adapter = mealListRecyclerAdapter
             layoutManager = LinearLayoutManager(requireContext())
+        }
 
-            mealListRecyclerAdapter.setOnItemClickListener {
-                viewModel.changeSharedPreferencesValue(it)
-                val action =
-                    SearchFragmentDirections.actionSearchFragmentToDetailsViewPagerFragment()
-                findNavController().navigate(action)
-            }
+        mealListRecyclerAdapter.setOnItemClickListener { mealId ->
+            val action = SearchFragmentDirections.actionSearchFragmentToDetailsViewPagerFragment(mealId)
+            findNavController().navigate(action)
         }
     }
-
 
     private fun subscribeToObservers() {
-        viewModel.searchedMealList.observe(viewLifecycleOwner) {
+        viewModel.uiState.observe(viewLifecycleOwner, ::render)
+    }
 
-            when (it) {
-                is Resource.Success -> {
-                    it.data?.let { mealModel ->
-                        val meals = mealModel.meals
-                        if (meals.isNullOrEmpty()) {
-                            ViewStatus().apply {
-                                with(binding) {
-                                    hideScreen(searchRecyclerView)
-                                    hideErrorMessage(searchErrorMessage)
-                                    showMealExist(
-                                        binding.tvRecipeIsntExist,
-                                        binding.animationRecipeIsntExist
-                                    )
-                                    hideProgressBar(searchProgressBar)
-                                }
-                            }
-                        } else {
-                            ViewStatus().apply {
-                                with(binding) {
-                                    showScreen(searchRecyclerView)
-                                    hideErrorMessage(searchErrorMessage)
-                                    hideProgressBar(searchProgressBar)
-                                    hideMealExist(
-                                        binding.tvRecipeIsntExist,
-                                        binding.animationRecipeIsntExist
-                                    )
-                                }
-                            }
-                            mealListRecyclerAdapter.meals = meals
-                        }
-
-                    }
-
-
-                }
-
-
-                is Resource.Error -> {
-                    ViewStatus().apply {
-                        with(binding) {
-                            hideScreen(searchRecyclerView)
-                            showErrorMessage(searchErrorMessage)
-                            hideProgressBar(searchProgressBar)
-                            hideMealExist(
-                                binding.tvRecipeIsntExist,
-                                binding.animationRecipeIsntExist
-                            )
-
-
-                        }
-                    }
-
-                }
-
-                is Resource.Loading -> {
-                    ViewStatus().apply {
-                        with(binding) {
-                            hideScreen(searchRecyclerView)
-                            hideErrorMessage(searchErrorMessage)
-                            showProgressBar(searchProgressBar)
-                            hideMealExist(
-                                binding.tvRecipeIsntExist,
-                                binding.animationRecipeIsntExist
-                            )
-
-                        }
-                    }
-                }
-            }
+    private fun render(state: MealFeedUiState) {
+        when (state) {
+            is MealFeedUiState.Idle -> renderIdleState()
+            is MealFeedUiState.Loading -> renderLoadingState()
+            is MealFeedUiState.Content -> renderContentState(state)
+            is MealFeedUiState.Empty -> renderEmptyState()
+            is MealFeedUiState.Error -> renderErrorState(state.message)
         }
     }
 
+    private fun renderIdleState() {
+        with(binding) {
+            searchProgressBar.isVisible = false
+            searchRecyclerView.isVisible = false
+            searchResultCountText.isVisible = false
+            searchStateContainer.isVisible = true
+            searchStateAnimation.isVisible = true
+            searchRetryButton.isVisible = false
+            searchStateTitle.setText(R.string.search_idle_title)
+            searchStateMessage.setText(R.string.search_idle_message)
+        }
+    }
+
+    private fun renderLoadingState() {
+        with(binding) {
+            searchProgressBar.isVisible = true
+            searchRecyclerView.isVisible = false
+            searchResultCountText.isVisible = false
+            searchStateContainer.isVisible = false
+        }
+    }
+
+    private fun renderContentState(state: MealFeedUiState.Content) {
+        with(binding) {
+            mealListRecyclerAdapter.meals = state.meals
+            searchResultCountText.text = getString(R.string.search_results_count, state.meals.size)
+            searchRecyclerView.isVisible = true
+            searchResultCountText.isVisible = true
+            searchProgressBar.isVisible = false
+            searchStateContainer.isVisible = false
+        }
+    }
+
+    private fun renderEmptyState() {
+        with(binding) {
+            mealListRecyclerAdapter.meals = emptyList()
+            searchProgressBar.isVisible = false
+            searchRecyclerView.isVisible = false
+            searchResultCountText.isVisible = false
+            searchStateContainer.isVisible = true
+            searchStateAnimation.isVisible = true
+            searchRetryButton.isVisible = false
+            searchStateTitle.setText(R.string.search_empty_title)
+            searchStateMessage.setText(R.string.search_empty_message)
+        }
+    }
+
+    private fun renderErrorState(message: String?) {
+        with(binding) {
+            mealListRecyclerAdapter.meals = emptyList()
+            searchProgressBar.isVisible = false
+            searchRecyclerView.isVisible = false
+            searchResultCountText.isVisible = false
+            searchStateContainer.isVisible = true
+            searchStateAnimation.isVisible = false
+            searchRetryButton.isVisible = true
+            searchStateTitle.setText(R.string.search_error_title)
+            searchStateMessage.text = message ?: getString(R.string.something_went_wrong)
+        }
+    }
 
     override fun onDestroyView() {
         super.onDestroyView()

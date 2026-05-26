@@ -4,14 +4,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mehmetalioyur.recipeapp.R
 import com.mehmetalioyur.recipeapp.databinding.FragmentMealListBinding
-import com.mehmetalioyur.recipeapp.util.Resource
-import com.mehmetalioyur.recipeapp.util.ViewStatus
+import com.mehmetalioyur.recipeapp.ui.common.MealFeedUiState
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -25,6 +26,7 @@ class MealListFragment : Fragment(R.layout.fragment_meal_list) {
     lateinit var mealListRecyclerAdapter: MealListRecyclerAdapter
 
     private val viewModel: MealListViewModel by viewModels()
+    private val args: MealListFragmentArgs by navArgs()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -36,45 +38,85 @@ class MealListFragment : Fragment(R.layout.fragment_meal_list) {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        subscribeToObservers()
+        setupHeader()
+        setupActions()
         setupRV()
+        subscribeToObservers()
+    }
+
+    private fun setupHeader() {
+        binding.tvMealList.text = args.categoryName
+    }
+
+    private fun setupActions() {
+        binding.mealListRetryButton.setOnClickListener {
+            viewModel.retry()
+        }
     }
 
     private fun subscribeToObservers() {
-        viewModel.mealList.observe(viewLifecycleOwner) {
-            when (it) {
-                is Resource.Success -> {
-                    it.data?.let { mealList ->
-                        val meals = mealList.meals
-                        ViewStatus().apply {
-                            with(binding) {
-                                showScreen(mealListRv)
-                                hideProgressBar(mealListProgressBar)
-                                hideErrorMessage(mealListErrorText)
-                            }
-                        }
-                        mealListRecyclerAdapter.meals = meals
-                    }
-                }
-                is Resource.Error -> {
-                    ViewStatus().apply {
-                        with(binding) {
-                            hideScreen(mealListRv)
-                            hideProgressBar(mealListProgressBar)
-                            showErrorMessage(mealListErrorText)
-                        }
-                    }
-                }
-                is Resource.Loading -> {
-                    ViewStatus().apply {
-                        with(binding) {
-                            hideScreen(mealListRv)
-                            showProgressBar(mealListProgressBar)
-                            hideErrorMessage(mealListErrorText)
-                        }
-                    }
-                }
-            }
+        viewModel.uiState.observe(viewLifecycleOwner, ::render)
+    }
+
+    private fun render(state: MealFeedUiState) {
+        when (state) {
+            is MealFeedUiState.Idle -> renderEmptyState()
+            is MealFeedUiState.Loading -> renderLoadingState()
+            is MealFeedUiState.Content -> renderContentState(state)
+            is MealFeedUiState.Empty -> renderEmptyState()
+            is MealFeedUiState.Error -> renderErrorState(state.message)
+        }
+    }
+
+    private fun renderLoadingState() {
+        with(binding) {
+            mealListProgressBar.isVisible = true
+            mealListRv.isVisible = false
+            mealListResultCountText.isVisible = false
+            mealListStateContainer.isVisible = false
+        }
+    }
+
+    private fun renderContentState(state: MealFeedUiState.Content) {
+        with(binding) {
+            mealListRecyclerAdapter.meals = state.meals
+            mealListResultCountText.text = getString(R.string.meal_results_count, state.meals.size)
+            mealListRv.isVisible = true
+            mealListResultCountText.isVisible = true
+            mealListProgressBar.isVisible = false
+            mealListStateContainer.isVisible = false
+        }
+    }
+
+    private fun renderEmptyState() {
+        with(binding) {
+            mealListRecyclerAdapter.meals = emptyList()
+            mealListRv.isVisible = false
+            mealListResultCountText.isVisible = false
+            mealListProgressBar.isVisible = false
+            mealListStateContainer.isVisible = true
+            mealListStateAnimation.isVisible = true
+            mealListRetryButton.isVisible = false
+            mealListStateTitle.isVisible = true
+            mealListStateMessage.isVisible = true
+            mealListStateTitle.setText(R.string.meal_list_empty_title)
+            mealListStateMessage.setText(R.string.meal_list_empty_message)
+        }
+    }
+
+    private fun renderErrorState(message: String?) {
+        with(binding) {
+            mealListRecyclerAdapter.meals = emptyList()
+            mealListRv.isVisible = false
+            mealListResultCountText.isVisible = false
+            mealListProgressBar.isVisible = false
+            mealListStateContainer.isVisible = true
+            mealListStateAnimation.isVisible = false
+            mealListRetryButton.isVisible = true
+            mealListStateTitle.isVisible = true
+            mealListStateMessage.isVisible = true
+            mealListStateTitle.setText(R.string.meal_list_error_title)
+            mealListStateMessage.text = message ?: getString(R.string.something_went_wrong)
         }
     }
 
@@ -82,13 +124,11 @@ class MealListFragment : Fragment(R.layout.fragment_meal_list) {
         with(binding.mealListRv) {
             adapter = mealListRecyclerAdapter
             layoutManager = LinearLayoutManager(requireContext())
+        }
 
-            mealListRecyclerAdapter.setOnItemClickListener {
-                viewModel.changeSharedPreferencesValue(it)
-                val action =
-                    MealListFragmentDirections.actionMealListFragmentToDetailsViewPagerFragment()
-                findNavController().navigate(action)
-            }
+        mealListRecyclerAdapter.setOnItemClickListener { mealId ->
+            val action = MealListFragmentDirections.actionMealListFragmentToDetailsViewPagerFragment(mealId)
+            findNavController().navigate(action)
         }
     }
 

@@ -31,5 +31,18 @@
     <string name="meal_title">Meal Title</string>
     <string name="meal_nation">Meal Nation</string>
     <string name="meal_category">Meal Category</string>
+    <string name="search_recipes_title">Search Recipes</string>
+    <string name="search_idle_title">Find your next recipe</string>
+    <string name="search_idle_message">Start typing a meal name to explore recipes from TheMealDB.</string>
+    <string name="search_empty_title">No recipes found</string>
+    <string name="search_empty_message">Try a different keyword or shorten your search.</string>
+    <string name="search_error_title">Couldn’t load search results</string>
+    <string name="meal_list_empty_title">No recipes available</string>
+    <string name="meal_list_empty_message">There are no recipes to show for this selection yet.</string>
+    <string name="meal_list_error_title">Couldn’t load this recipe list</string>
+    <string name="retry">Retry</string>
+    <string name="clear_search">Clear search</string>
+    <string name="search_results_count">%1$d recipes found</string>
+    <string name="meal_results_count">%1$d recipes</string>
 
 </resources>

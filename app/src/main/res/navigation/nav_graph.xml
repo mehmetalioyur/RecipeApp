@@ -69,6 +69,10 @@
         android:name="com.mehmetalioyur.recipeapp.ui.details.viewpager.DetailsViewPagerFragment"
         android:label="fragment_details_view_pager"
         tools:layout="@layout/fragment_details_view_pager" >
+        <argument
+            android:name="mealId"
+            app:argType="integer"
+            android:defaultValue="57982" />
         <action
             android:id="@+id/action_detailsViewPagerFragment_to_ingredientsFragment"
             app:destination="@id/ingredientsFragment"
