@@ -135,4 +135,7 @@ dependencies {
     // Firebase Crashlytics
     implementation(platform(Dependencies.Deps.firebaseBom))
     implementation(Dependencies.Deps.firebaseCrashlytics)
+
+    // Google Mobile Ads
+    implementation(Dependencies.Deps.googleMobileAds)
 }

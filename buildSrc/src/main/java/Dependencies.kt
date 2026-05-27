@@ -68,5 +68,8 @@ object Dependencies {
         // Firebase
         val firebaseBom by lazy { "com.google.firebase:firebase-bom:${Versions.firebaseBomVersion}" }
         val firebaseCrashlytics by lazy { "com.google.firebase:firebase-crashlytics" }
+
+        // Google Mobile Ads
+        val googleMobileAds by lazy { "com.google.android.gms:play-services-ads:${Versions.googleMobileAdsVersion}" }
     }
 }

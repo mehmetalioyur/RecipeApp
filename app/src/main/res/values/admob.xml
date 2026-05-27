@@ -1,0 +1,9 @@
+<resources>
+    <!-- Replace these sample IDs with your own AdMob IDs before publishing. -->
+    <string name="admob_app_id">ca-app-pub-1454017252809859~7900248303</string>
+    <string name="admob_banner_overview_unit_id">ca-app-pub-1454017252809859/5292899287</string>
+    <string name="admob_banner_search_unit_id">ca-app-pub-1454017252809859/1054271373</string>
+    <string name="admob_banner_meal_list_unit_id">ca-app-pub-1454017252809859/5292899287</string>
+    <string name="admob_banner_saved_unit_id">ca-app-pub-1454017252809859/9588882887</string>
+    <string name="admob_banner_detail_unit_id">ca-app-pub-1454017252809859/6754835982</string>
+</resources>
